@@ -11,9 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 QML_ROOT = ROOT / "src" / "pyside_orbit" / "qml" / "Nova" / "Orbit"
-# 15 = 13 提升组合壳（T56 自 nova LayoutShell 迁入）+ 2 提升控件
-# （NovaDataGrid T58 迁入 · NovaSegmented「三象」0.3.0 新增）
-EXPECT = {"NovaSetupWizard", "NovaDesktop", "NovaMobile", "NovaFlexLayout",
+# 16 = 14 组合壳（13 提升组合壳 T56 迁入 + NovaMobileViewport 0.4.0 自 nova-shizi 抽取）
+#      + 2 提升控件（NovaDataGrid T58 迁入 · NovaSegmented「三象」0.3.0 新增）
+EXPECT = {"NovaSetupWizard", "NovaDesktop", "NovaMobile", "NovaMobileViewport", "NovaFlexLayout",
           "NovaChat", "NovaAgent", "NovaDE", "NovaCopilot", "NovaAIReport",
           "NovaOrbit", "NovaIncubator", "NovaKiosk", "NovaSmart",
           "NovaDataGrid", "NovaSegmented"}

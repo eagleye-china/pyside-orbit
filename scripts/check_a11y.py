@@ -38,6 +38,7 @@ ORBIT: dict[str, tuple[str, str, str]] = {
     "NovaSetupWizard": (DECORATIVE, "-", "安装/配置向导骨架，语义由注入槽位承担"),
     "NovaDesktop": (DECORATIVE, "-", "桌面应用顶层根壳"),
     "NovaMobile": (DECORATIVE, "-", "移动应用顶层根壳"),
+    "NovaMobileViewport": (DECORATIVE, "-", "移动视口几何壳（桌面取证/真机全屏），语义由注入内容承担"),
     "NovaFlexLayout": (DECORATIVE, "-", "企业大屏弹性布局根壳"),
     "NovaChat": (DECORATIVE, "-", "AI 对话主窗口骨架，气泡语义由注入 NovaChatMessage 承担"),
     "NovaAgent": (DECORATIVE, "-", "智能体任务执行工作台骨架，语义由注入槽位承担"),

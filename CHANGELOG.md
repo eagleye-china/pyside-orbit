@@ -1,6 +1,13 @@
 # Changelog
 所有版本变更记录，遵循 [Semantic Versioning](https://semver.org/) 规范。
 
+## [Unreleased] — 12-17 · NovaMobile × NovaDrawer 评估与官方装配范式（零公共面变更）
+
+- 新增决策记录 `docs/NOVAMOBILE_DRAWER_ASSESSMENT.md`：盘点 pyside-nova 已有 `Nova.Controls.NovaDrawer`（桌面常驻/推挤侧栏）与 `Nova.Composite.LayoutShell.NovaDrawerPanel`（移动临时侧滑面板壳），确认 `NovaMobile` 的 `overlaySlot` + `backRequested()` 已具备抽屉装配全部前置条件，故零公共面变更即可供给能力。
+- 新增可运行官方装配范式 `examples/layout_shell/mobile_drawer/{run.py,main.qml}`：`overlaySlot` 注入 NovaDrawerPanel、返回键优先关抽屉、默认关闭；offscreen 验证 rootObjects=1 / QML warnings 0 / 开合两态截图。
+- 结论：组件层「应该有抽屉」成立，但本轮只落路径 A（消费侧范式 + 文档）；路径 B（内置可选 `drawer*` 公共面）会致冻结面指纹漂移，需 CSA 明示重签 `orbit-api-0.5.0.json` 后实施，在此之前不动公共面。
+- 门禁 59/59 ALL GREEN，`api/orbit-api-0.4.0.json` 指纹 `a688e0a21a1875bd`、qmldir、EXPECT、包版本 0.4.0 均未动；新增内容全在 docs/ 与 examples/。
+
 ## [Unreleased] — 12-10 20:5x · NovaSegmented 选中段文字遮挡回归修复（零冻结面漂移）
 
 > 伙伴截图实证：三象切换器选中段（亮色）**白字被白色滑块盖住**。伙伴同时要求「hover 断链的都补上」，本轮做全库 id 级审计 + 本仓回归修复。

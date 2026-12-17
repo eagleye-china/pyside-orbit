@@ -21,12 +21,12 @@ ApplicationWindow {
     Component.onCompleted: NovaScreen.source = win
 
     readonly property var shellNames: [
-        "NovaSetupWizard", "NovaDesktop", "NovaMobile", "NovaFlexLayout",
+        "NovaSetupWizard", "NovaDesktop", "NovaMobile", "NovaMobileViewport", "NovaFlexLayout",
         "NovaChat", "NovaAgent", "NovaDE", "NovaCopilot",
         "NovaAIReport", "NovaOrbit", "NovaIncubator", "NovaKiosk", "NovaSmart"
     ]
     readonly property var shellPages: [
-        pgSetupWizard, pgDesktop, pgMobile, pgFlex, pgChat, pgAgent, pgDE, pgCopilot,
+        pgSetupWizard, pgDesktop, pgMobile, pgMobileViewport, pgFlex, pgChat, pgAgent, pgDE, pgCopilot,
         pgAIReport, pgOrbit, pgIncubator, pgKiosk, pgSmart
     ]
 
@@ -146,6 +146,9 @@ ApplicationWindow {
         headerSlot: Rectangle { color: NovaTheme.primary; Text { anchors.centerIn: parent; text: "Mobile Header"; color: NovaTheme.textOnPrimary } }
         contentSlot: Rectangle { color: NovaTheme.page; Text { anchors.centerIn: parent; text: "NovaMobile"; color: NovaTheme.textColor } }
         bottomNavSlot: Rectangle { color: NovaTheme.surface; Text { anchors.centerIn: parent; text: "◉ 导航"; color: NovaTheme.textColor } } } }
+    Component { id: pgMobileViewport; NovaMobileViewport { anchors.fill: parent; mockFrame: true; mockTitle: "NovaMobileViewport"
+        Rectangle { anchors.fill: parent; color: NovaTheme.page
+            Text { anchors.centerIn: parent; text: "视口几何壳 · " + parent.width + "×" + parent.height; color: NovaTheme.textColor } } } }
     Component { id: pgFlex; NovaFlexLayout { anchors.fill: parent; columns: 3; showHeader: win.showBars
         headerSlot: Rectangle { color: NovaTheme.primary; Text { anchors.centerIn: parent; text: "大屏 Header"; color: NovaTheme.textOnPrimary } }
         contentSlot: Rectangle { color: NovaTheme.page; Text { anchors.centerIn: parent; text: "NovaFlexLayout · 3 栏"; color: NovaTheme.textColor } } } }

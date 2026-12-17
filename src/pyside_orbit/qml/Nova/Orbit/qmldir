@@ -18,6 +18,7 @@ module Nova.Orbit
 NovaSetupWizard 1.0 LayoutShell/NovaSetupWizard.qml
 NovaDesktop 1.0 LayoutShell/NovaDesktop.qml
 NovaMobile 1.0 LayoutShell/NovaMobile.qml
+NovaMobileViewport 1.0 LayoutShell/NovaMobileViewport.qml
 NovaFlexLayout 1.0 LayoutShell/NovaFlexLayout.qml
 
 # AI 对话主窗口 / 智能组合根（5）
