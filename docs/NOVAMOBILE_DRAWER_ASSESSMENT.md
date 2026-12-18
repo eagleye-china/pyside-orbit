@@ -83,7 +83,7 @@ methods: openDrawer() / closeDrawer() / toggleDrawer()
 2. `backRequested()` 语义改为「抽屉开则先关抽屉，否则照常发出」——**这是唯一会改变既有行为的地方**，需在 CHANGELOG 明示；若不愿动语义，则保留 `backRequested()` 原样，另加 `drawerCloseRequested()` 由宿主自行处理（更保守）。
 3. `NovaDrawerPanel` 依赖 `Nova.Composite.LayoutShell`，而门禁 `allowed` 不含该模块 → 需在 `check_all.py` 的 `allowed_extra` 为 `NovaMobile` 开白（一次性、可审计）。
 4. a11y：抽屉自身 decorative（语义由注入槽位承担），但 `openDrawer()/closeDrawer()` 需保证焦点进入/归还；`check_a11y.py` 复跑。
-5. 重签链路：`__about__.py` / `pyproject.toml` → 0.5.0；`scripts/gen_api_freeze.py --write`（若支持）产出 `api/orbit-api-0.5.0.json`；`check_all.py` 59/59；画廊「API 冻结零漂移」文案更新；CHANGELOG / STATUS / 当日 memory 记账。
+5. 重签链路：`__about__.py` / `pyproject.toml` → 0.5.0；`scripts/gen_api_freeze.py` **无参即写**（本脚本只有 `--check`，没有 `--write`；12-17 实施时更正）产出 `api/orbit-api-0.5.0.json`；`check_all.py` 59/59；画廊「API 冻结零漂移」文案更新；CHANGELOG / STATUS / 当日 memory 记账。
 
 ## 5. 与 nova-shizi 的边界
 
@@ -112,3 +112,29 @@ methods: openDrawer() / closeDrawer() / toggleDrawer()
 ## 8. 边界声明
 
 零项目仓库 commit / push / tag / PyPI / 上架 / 发布；冻结面 V1.3.0 / Gate 1+R4 不变；pyside-nova 与 pyside-orbit 公共面均未改动；本轮新增内容全在 `docs/` 与 `examples/`（消费侧/文档层）。台账另记于 STATUS、CHANGELOG、当日 memory。
+
+## 9. 路径 B 实施记录（12-17 10:0x，CSA「就按你的节奏实施」明示后）
+
+> §0~§8 为 06:4x 评估时的**史料**，保留不回改；本节为 B 落地后的现行状态。
+
+**决策取值**：D1 保守（`backRequested()` 语义不变，新增 `drawerCloseRequested()`）；D2 不动画廊（14 页/页名断言不动）；D3 最小面；D4 同批修 APK 缓存命名。
+
+**实际公共面**（比 §4 设想收敛，少 3 个 props）：
+```
+props:   showDrawer:bool=false / drawerOpen:bool=false / drawerSlot:alias
+signals: drawerOpened() / drawerClosed() / drawerCloseRequested()
+methods: openDrawer() / closeDrawer() / toggleDrawer()
+```
+`drawerSide`/`drawerSize`/`drawerTitleSlot` 未上公共面，抽屉固定 left / 300 / showTitle:false，`scrim:true`；副作用是把永久契约压到 3+3+3。
+
+**实现要点**：
+- `_overlay` 内静态注入 `NovaDrawerPanel`，`open: showDrawer && drawerOpen`，`drawerSlot` alias 指向其 `contentSlot` 里静态 `Item` 的 data（避免 Loader + alias 无法指向动态对象）。
+- **实证修复**：初版写了 `visible: root.showDrawer`，覆盖了 `NovaDrawerPanel` 内部的 `visible: open` → 面板常显，offscreen 两态截图 hash 相同（三态 `f454d7a5…` 全等）抓出；删掉外部 visible 后 closed/open/closed2 = `b4576139…`/`f454d7a5…`/`b4576139…`，**开有变化、关可还原**。
+- `onCloseRequested` 同时发 `drawerCloseRequested()` 与 `closeDrawer()`；返回键优先级由宿主在 demo 里经 `onBackRequested` 自行接线，组件既有行为零变更。
+- `check_all.py` 的 `allowed_extra` 为 NovaMobile 开 `Nova.Composite.LayoutShell`（orbit 首次依赖 nova 复合层，一次性可审计）；a11y 全文串扫不得出现 `Accessible.role/name`，本轮未触发。
+
+**重签结果**：`__about__.py` / `pyproject.toml` = 0.5.0；`api/orbit-api-0.5.0.json` 由 `gen_api_freeze.py` 无参生成，**16 类型不变、指纹 `a688e0a21a1875bd` → `7e29bd2ff749cb0c`**（以工具输出为准，未预设）；`api/orbit-api-0.4.0.json` 保留不动。
+
+**验证**：`check_all.py` **59/59 ALL GREEN**；`check_a11y.py` **16/16**；`gen_api_freeze.py --check` PASS；demo offscreen `rootObjects=1`、QML errors/warnings 0、390×780、抽屉开/合两态截图（`examples/layout_shell/mobile_drawer/state_{closed,open}.png`，中文方框系取证环境中文字库缺失，非布局缺陷）。
+
+**联动提示**：`nova-forge` 的 7.5 段输入指纹含注入的 `pyside_orbit` 全树 → 下一轮打包必 miss 一次全量，之后命中快路径；`nova-shizi` 用 `NovaMobileViewport`，抽屉能力对它零影响。

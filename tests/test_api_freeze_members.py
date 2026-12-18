@@ -125,7 +125,9 @@ def test_real_segmented_freeze_has_no_delegate_pollution() -> None:
 
 def test_frozen_artifact_is_deduped_and_root_only() -> None:
     """产物级：每个类型的成员表无重复，且能对回源文件的根层声明。"""
-    man = json.loads((ROOT / "api" / "orbit-api-0.3.0.json").read_text(encoding="utf-8"))
+    # 读现行 minor 清单（0.4.0 起 16 类型、0.5.0 重签后仍 16）；
+    # 不能再硬编码 0.3.0，否则「产物对回源文件」永远拿旧面比新源。
+    man = json.loads((ROOT / "api" / f"orbit-api-{gz._about()[1]}.json").read_text(encoding="utf-8"))
     assert man["counts"]["total"] == len(man["types"])
     for name, info in man["types"].items():
         for kind in ("props", "signals", "methods"):

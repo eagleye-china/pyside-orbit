@@ -3,4 +3,4 @@
 """pyside-orbit 版本信息（唯一版本来源，hatchling 从此读取动态版本号）。"""
 
 __title__ = "pyside-orbit"
-__version__ = "0.4.0"
+__version__ = "0.5.0"

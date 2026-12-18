@@ -113,10 +113,10 @@ def test_expand_proxy_mapping(pipeline):
 def test_qmldir_exports_all() -> None:
     lines = [ln.strip() for ln in (QML_DIR / "qmldir").read_text(encoding="utf-8").splitlines()]
     exports = [ln for ln in lines if len(ln.split()) >= 3 and ln.split()[1].startswith("1.")]
-    assert len(exports) == 15          # 13 组合壳 + NovaDataGrid + NovaSegmented（0.3.0）
+    assert len(exports) == 16          # 14 组合壳 + NovaDataGrid + NovaSegmented（0.4.0 起 16）
     assert "NovaDataGrid 1.0 Controls/NovaDataGrid.qml" in lines      # T60 物理归 Controls/
     assert "NovaSegmented 1.0 Controls/NovaSegmented.qml" in lines    # 0.3.0「三象」
-    assert sum(1 for ln in lines if " 1.0 LayoutShell/" in ln) == 13
+    assert sum(1 for ln in lines if " 1.0 LayoutShell/" in ln) == 14
 
 
 def test_freeze_has_props() -> None:
@@ -129,7 +129,7 @@ def test_freeze_has_props() -> None:
     apis = sorted(API_DIR.glob("orbit-api-*.json"),
                   key=lambda p: tuple(int(x) for x in p.stem.split("-")[-1].split(".")))
     man = json.loads(apis[-1].read_text(encoding="utf-8"))
-    assert man["counts"]["total"] == 15
+    assert man["counts"]["total"] == 16
     grid = man["types"]["Nova.Orbit.NovaDataGrid"]
     assert (len(grid["props"]), len(grid["signals"]), len(grid["methods"])) == (61, 17, 15)
     assert grid["a11y"] == "interactive"

@@ -9,6 +9,7 @@ import QtQuick
 import Nova.Controls
 import Nova.Services
 import Nova.Design
+import Nova.Composite.LayoutShell
 
 Item {
     id: root
@@ -28,7 +29,17 @@ Item {
     property int bottomNavHeight: 60
     property bool isTouch: NovaPlatform.isMobile
 
+    // ── 0.5.0 可选左侧抽屉（D3 最小面）──────────────────────────
+    // 全部默认关闭：showDrawer=false 时抽屉不渲染，符合「具体应用可以不用左侧抽屉」。
+    // 实现为静态注入 + visible 门控（非 Loader 懒建），槽位 alias 才能稳定指向内容宿主。
+    property bool showDrawer: false
+    property bool drawerOpen: false
+    property alias drawerSlot: _drawerSlotHost.data
+
     signal backRequested()
+    signal drawerOpened()
+    signal drawerClosed()
+    signal drawerCloseRequested()
 
     // 鲁棒性：几何入参只读钳制（宪法第 7 章第 1 条 / 封版规范 §2.1）。_ 私有，不进 API 冻结面
     // 前置预判性（坑位 20）：四条 chrome 轨共享高度预算，任何非法入参组合下内容区恒 ≥ 父高 28%，
@@ -189,7 +200,33 @@ Item {
         }
     }
 
-    Item { id: _overlay; anchors.fill: parent; z: NovaTheme.zFullscreen }
+    // 内置可选抽屉：复用 pyside-nova 的 NovaDrawerPanel（临时侧滑面板壳），
+    // 不复制其 scrim / RTL 镜像 / 关闭请求 / 恒定锚链实现。
+    Item {
+        id: _overlay
+        anchors.fill: parent
+        z: NovaTheme.zFullscreen
+
+        NovaDrawerPanel {
+            id: _drawer
+            // 不覆写 visible：NovaDrawerPanel 内部自带 `visible: open`，
+            // 外部再绑 visible 会覆盖它导致面板常显（offscreen 两态实证）。
+            open: root.showDrawer && root.drawerOpen
+            side: "left"
+            size: 300
+            scrim: true
+            showTitle: false
+            onCloseRequested: {
+                root.drawerCloseRequested()
+                root.closeDrawer()
+            }
+
+            contentSlot: Item {
+                id: _drawerSlotHost
+                anchors.fill: parent
+            }
+        }
+    }
 
     // 顶层品牌签名：2px 单色系发丝线（CC-3 主签名，与 Chat / Desktop 同族）
     // a11y: decorative
@@ -203,6 +240,23 @@ Item {
             GradientStop { position: 1.0; color: root._inkSoft }
         }
         opacity: 0.9
+    }
+
+    // 抽屉开关三方法（唯一改 open 的入口，保证 drawerOpened/drawerClosed 成对）；
+    // D1 保守：backRequested() 语义不变，返回键优先级由宿主经 drawerCloseRequested() 自行接线。
+    function openDrawer() {
+        if (!root.showDrawer || root.drawerOpen) return
+        root.drawerOpen = true
+        root.drawerOpened()
+    }
+    function closeDrawer() {
+        if (!root.drawerOpen) return
+        root.drawerOpen = false
+        root.drawerClosed()
+    }
+    function toggleDrawer() {
+        if (root.drawerOpen) root.closeDrawer()
+        else root.openDrawer()
     }
 
     focus: true

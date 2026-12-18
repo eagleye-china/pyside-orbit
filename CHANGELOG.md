@@ -1,6 +1,18 @@
 # Changelog
 所有版本变更记录，遵循 [Semantic Versioning](https://semver.org/) 规范。
 
+## [Unreleased] — 0.5.0 · NovaMobile 内置可选抽屉（CSA 明示重签，路径 B）
+
+- **版本与冻结面**：`__about__.py` / `pyproject.toml` 0.4.0 → **0.5.0**；`scripts/gen_api_freeze.py` 无参生成 `api/orbit-api-0.5.0.json`（本脚本只有 `--check`，无 `--write`，评估文档 §4 已更正）；**16 类型不变**，指纹 `a688e0a21a1875bd` → `7e29bd2ff749cb0c`（以工具输出为准）；`api/orbit-api-0.4.0.json` 保留不动。
+- **公共面（D3 最小面，全部默认关闭）**：新增 `showDrawer:bool=false` / `drawerOpen:bool=false` / `drawerSlot:alias`，`drawerOpened()` / `drawerClosed()` / `drawerCloseRequested()`，`openDrawer()` / `closeDrawer()` / `toggleDrawer()`。未上 `drawerSide`/`drawerSize`/`drawerTitleSlot`，抽屉固定 left / 300 / scrim:true / showTitle:false，把永久契约压到 3+3+3。
+- **实现**：`_overlay` 内静态注入 `NovaDrawerPanel`（`open: showDrawer && drawerOpen`），`drawerSlot` alias 指向其 `contentSlot` 内静态 `Item` 的 data；`onCloseRequested` 同时发 `drawerCloseRequested()` 与 `closeDrawer()`。D1 保守：`backRequested()` 语义零变更，返回键优先级由宿主经 `onBackRequested` 自行接线。
+- **实证修复**：初版 `visible: root.showDrawer` 覆盖了 `NovaDrawerPanel` 内部的 `visible: open` → 面板常显；offscreen 三态截图 hash 全等抓出，删掉外部覆写后 closed/open/closed2 = `b4576139…`/`f454d7a5…`/`b4576139…`（开有变化、关可还原）。
+- **门禁开白**：`check_all.py` 的 `allowed_extra` 为 NovaMobile 加 `Nova.Composite.LayoutShell` —— orbit 首次依赖 nova 复合层模块，一次性可审计；a11y 全文串扫未出现 `Accessible.role/name`。
+- **demo 与文档**：`examples/layout_shell/mobile_drawer/` 由路径 A 消费侧装配范式改写为路径 B 内置抽屉演示（`showDrawer:true` / `drawerSlot` / `toggleDrawer()` / 宿主接线返回键）；`docs/NOVAMOBILE_DRAWER_ASSESSMENT.md` 追加 §9 实施记录（§0~§8 史料不回改）。
+- **测试口径同步**：4 条 0.3.0/15 类型陈旧基线断言改为跟随现行事实源（`gz._about()[1]`、16 类型、`__about__.__version__`），非掩盖失败。
+- 验证：`check_all.py` **59/59 ALL GREEN**，`check_a11y.py` 16/16，`gen_api_freeze.py --check` PASS，pytest **234 passed**；demo offscreen `rootObjects=1`、QML errors/warnings 0、390×780、开合两态截图 `state_{closed,open}.png`（中文方框系取证环境中文字库缺失，非布局缺陷）。
+- 边界：零 commit/push/tag/PyPI/上架/发布；画廊 14 页/页名断言未动（D2）；nova-shizi 用 `NovaMobileViewport`，抽屉能力对它零影响。
+
 ## [Unreleased] — 12-17 · NovaMobile × NovaDrawer 评估与官方装配范式（零公共面变更）
 
 - 新增决策记录 `docs/NOVAMOBILE_DRAWER_ASSESSMENT.md`：盘点 pyside-nova 已有 `Nova.Controls.NovaDrawer`（桌面常驻/推挤侧栏）与 `Nova.Composite.LayoutShell.NovaDrawerPanel`（移动临时侧滑面板壳），确认 `NovaMobile` 的 `overlaySlot` + `backRequested()` 已具备抽屉装配全部前置条件，故零公共面变更即可供给能力。

@@ -1,7 +1,7 @@
 # examples/layout_shell/mobile_drawer/run.py
-# NovaMobile × NovaDrawerPanel 官方装配范式启动器
+# NovaMobile 内置可选左侧抽屉演示启动器（0.5.0 路径 B）
 # 运行：python examples/layout_shell/mobile_drawer/run.py
-"""NovaMobile 可选左侧抽屉装配范式（路径 A · 零公共面变更）。"""
+"""NovaMobile 内置可选抽屉演示（0.5.0 · showDrawer / drawerSlot / toggleDrawer）。"""
 import sys
 from pathlib import Path
 

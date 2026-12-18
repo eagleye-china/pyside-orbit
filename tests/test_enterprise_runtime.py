@@ -113,7 +113,9 @@ def test_diagnostics_has_expected_keys() -> None:
     for key in ("python", "platform", "pyside6", "pyside_orbit", "pid", "when"):
         assert key in data, key
     assert data["db"] == "sqlite"
-    assert data["pyside_orbit"] == "0.3.0"
+    # 诊断快照记真实包版本；跟随 __about__ 单一事实源，不硬编码 minor。
+    from pyside_orbit.__about__ import __version__
+    assert data["pyside_orbit"] == __version__
 
 
 def test_install_crash_guard_helper(tmp_path) -> None:

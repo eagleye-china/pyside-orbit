@@ -68,7 +68,11 @@ def main() -> int:
     # 2) 依赖边界：只允许 QtQuick 族 + 底层 nova 的 Controls/Services/Design，不得引其它库模块。
     #    NovaDataGrid 是数据视图控件，额外需要 QtQuick.Controls/Layouts 与 QtQml.Models（T58）。
     allowed = {"QtQuick", "Nova.Controls", "Nova.Services", "Nova.Design", "Nova.Behaviors"}
-    allowed_extra = {"NovaDataGrid": {"QtQuick.Controls", "QtQuick.Layouts", "QtQml.Models"}}
+    # 0.5.0：NovaMobile 内置可选抽屉复用 Nova.Composite.LayoutShell.NovaDrawerPanel。
+    # 这是 orbit 首次依赖 nova 复合层模块，属一次性、可审计开白（见
+    # docs/NOVAMOBILE_DRAWER_ASSESSMENT.md §4）；其它组件仍守原边界。
+    allowed_extra = {"NovaDataGrid": {"QtQuick.Controls", "QtQuick.Layouts", "QtQml.Models"},
+                     "NovaMobile": {"Nova.Composite.LayoutShell"}}
     for comp in sorted(EXPECT):
         text = files[comp].read_text(encoding="utf-8")
         imports = {ln.split()[1] for ln in text.splitlines() if ln.strip().startswith("import ")}

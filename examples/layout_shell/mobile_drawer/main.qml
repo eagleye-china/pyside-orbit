@@ -1,21 +1,19 @@
 // examples/layout_shell/mobile_drawer/main.qml
-// NovaMobile × NovaDrawerPanel · 官方装配范式（路径 A，零公共面变更）
+// NovaMobile 内置可选左侧抽屉 · 0.5.0 路径 B 官方演示
 // 运行：python examples/layout_shell/mobile_drawer/run.py
 //
-// 这份 demo 回答「基础移动应用组件应该具备左侧抽屉能力」：
-//   · 不新增任何 Nova.Orbit 公共类型/成员，冻结面 0.4.0 零漂移；
-//   · 完全复用现有接缝：NovaMobile.overlaySlot（zFullscreen）+ backRequested()
-//     与 pyside-nova 现成的 NovaDrawerPanel（临时侧滑面板壳）；
-//   · 默认关闭（drawerOpen: false）——「针对具体应用可以不用左侧抽屉」；
-//   · 返回键优先关抽屉，抽屉已关再走返回；RTL 逻辑侧由 NovaDrawerPanel.bySide 镜像。
+// 与路径 A（消费侧装配范式）的区别：抽屉由组件自带，只开一个总开关 showDrawer，
+//   业务菜单经 drawerSlot 注入，开合走 openDrawer/closeDrawer/toggleDrawer。
+//   · 默认关闭：showDrawer 由应用显式开启 —— 「针对具体应用可以不用左侧抽屉」；
+//   · D1 保守：backRequested() 语义不变，返回键优先关抽屉由宿主在本文件接线；
+//   · drawerCloseRequested() 供宿主做焦点归还等收尾；
+//   · 抽屉的 scrim / RTL 镜像 / 关闭请求 / 恒定锚链由 NovaDrawerPanel 组件内部兑现。
 //
-// 契约：注入 overlaySlot 的顶层须铺满（NovaDrawerPanel 内部 anchors.fill: parent）；
-//       titleSlot/contentSlot 注入顶层同样须 anchors.fill: parent（CC-6）。
+// 契约：drawerSlot 注入顶层须 anchors.fill: parent（CC-6）。
 import QtQuick
 import QtQuick.Controls
 import Nova.Services
 import Nova.Controls
-import Nova.Composite.LayoutShell
 import Nova.Orbit
 
 ApplicationWindow {
@@ -23,10 +21,9 @@ ApplicationWindow {
     width: 390
     height: 780
     visible: true
-    title: "NovaMobile · 可选左侧抽屉装配范式"
+    title: "NovaMobile · 0.5.0 内置可选抽屉"
     color: NovaTheme.page
 
-    property bool drawerOpen: false
     Component.onCompleted: { NovaScreen.source = win; NovaTheme.setDark(false) }
 
     NovaMobile {
@@ -34,11 +31,14 @@ ApplicationWindow {
         anchors.fill: parent
         safeTop: 24
         safeBottom: 12
-        // 返回键语义：抽屉开则先关抽屉，否则照常返回
+        showDrawer: true
+
+        // 返回键语义：抽屉开则先关抽屉，否则照常返回（宿主自行接线，组件不改 backRequested）
         onBackRequested: {
-            if (win.drawerOpen) win.drawerOpen = false
+            if (shell.drawerOpen) shell.closeDrawer()
             else Qt.quit()
         }
+        onDrawerCloseRequested: console.log("[demo] drawer close requested")
 
         // ── Header：汉堡按钮开抽屉 + 标题 ──
         headerSlot: Item {
@@ -55,7 +55,7 @@ ApplicationWindow {
                         Rectangle { width: 16; height: 2; radius: 1; color: NovaTheme.textColor }
                     }
                 }
-                MouseArea { anchors.fill: parent; onClicked: win.drawerOpen = !win.drawerOpen }
+                MouseArea { anchors.fill: parent; onClicked: shell.toggleDrawer() }
             }
             Text {
                 anchors.centerIn: parent
@@ -65,7 +65,7 @@ ApplicationWindow {
             }
         }
 
-        // ── 内容：装配范式说明 ──
+        // ── 内容：内置抽屉说明 ──
         contentSlot: Item {
             anchors.fill: parent
             Column {
@@ -73,7 +73,7 @@ ApplicationWindow {
                 spacing: 10
                 Text {
                     width: parent.width
-                    text: "可选左侧抽屉 · 装配范式"
+                    text: "内置可选左侧抽屉"
                     color: NovaTheme.textColor
                     font { pixelSize: NovaTheme.fontM; bold: true }
                     horizontalAlignment: Text.AlignHCenter
@@ -88,10 +88,11 @@ ApplicationWindow {
                 Rectangle { width: parent.width; height: 1; color: NovaTheme.outline }
                 Repeater {
                     model: [
-                        "overlaySlot（zFullscreen）承载临时面板",
-                        "NovaDrawerPanel：scrim / RTL / 关闭请求",
-                        "backRequested 优先关抽屉",
-                        "公共面零变更，默认关闭"
+                        "showDrawer 总开关，默认 false",
+                        "drawerSlot 注入业务菜单",
+                        "openDrawer / closeDrawer / toggleDrawer",
+                        "drawerOpened / drawerClosed / drawerCloseRequested",
+                        "backRequested 语义不变，返回键由宿主接线"
                     ]
                     Row {
                         required property string modelData
@@ -127,57 +128,30 @@ ApplicationWindow {
             }
         }
 
-        // ── 抽屉：唯一新增点，全部走既有槽位 ──
-        overlaySlot: NovaDrawerPanel {
-            id: drawer
-            open: win.drawerOpen
-            side: "left"
-            size: 300
-            scrim: true
-            showTitle: true
-            onCloseRequested: win.drawerOpen = false
-
-            titleSlot: Item {
-                anchors.fill: parent
-                Text {
-                    anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                    text: "导航菜单"
-                    color: NovaTheme.textColor
-                    font { pixelSize: NovaTheme.fontS; bold: true }
-                }
-                Text {
-                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                    text: "×"
-                    color: NovaTheme.textMuted
-                    font.pixelSize: NovaTheme.fontM
-                    MouseArea { anchors.fill: parent; onClicked: drawer.requestClose() }
-                }
-            }
-
-            contentSlot: Item {
-                anchors.fill: parent
-                Column {
-                    anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 8 }
-                    spacing: 4
-                    Repeater {
-                        model: [
-                            { label: "工作台", hint: "当前" },
-                            { label: "组件库", hint: "" },
-                            { label: "消息", hint: "" },
-                            { label: "设置与关于", hint: "" }
-                        ]
-                        Rectangle {
-                            required property var modelData
-                            width: parent.width
-                            height: 44
-                            color: "transparent"
-                            Row {
-                                anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                                Text { text: modelData.label; color: NovaTheme.textColor; font.pixelSize: NovaTheme.fontS; width: parent.width - 60 }
-                                Text { text: modelData.hint; color: NovaTheme.primary; font.pixelSize: NovaTheme.fontXS; horizontalAlignment: Text.AlignRight; width: 60 }
-                            }
-                            MouseArea { anchors.fill: parent; onClicked: drawer.requestClose() }
+        // ── 抽屉内容：唯一注入点，全部走内置槽位 ──
+        drawerSlot: Item {
+            anchors.fill: parent
+            Column {
+                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 8 }
+                spacing: 4
+                Repeater {
+                    model: [
+                        { label: "工作台", hint: "当前" },
+                        { label: "组件库", hint: "" },
+                        { label: "消息", hint: "" },
+                        { label: "设置与关于", hint: "" }
+                    ]
+                    Rectangle {
+                        required property var modelData
+                        width: parent.width
+                        height: 44
+                        color: "transparent"
+                        Row {
+                            anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                            Text { text: modelData.label; color: NovaTheme.textColor; font.pixelSize: NovaTheme.fontS; width: parent.width - 60 }
+                            Text { text: modelData.hint; color: NovaTheme.primary; font.pixelSize: NovaTheme.fontXS; horizontalAlignment: Text.AlignRight; width: 60 }
                         }
+                        MouseArea { anchors.fill: parent; onClicked: shell.closeDrawer() }
                     }
                 }
             }
